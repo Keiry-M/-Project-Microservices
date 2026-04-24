@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlixVerse - Videoteca</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b0b0b;
+            --card-bg: #1a1a1a;
+            --accent-purple: #e50914; /* Rojo */
+            --accent-yellow: #ffffff; /* Blanco */
+            --text-main: #ffffff;
+            --text-muted: #b3b3b3;
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        .hero-banner {
+            height: 65vh;
+            width: 100%;
+            background: 
+                linear-gradient(to right, rgba(8, 8, 8, 1) 15%, rgba(8, 8, 8, 0.2) 60%, transparent 100%),
+                linear-gradient(to top, var(--bg-dark) 0%, transparent 40%),
+                url('https://i.pinimg.com/originals/75/15/4f/75154f0cfb37ff269e40f8399d7f08de.jpg'); 
+            background-size: cover;
+            background-position: center 20%;
+            display: flex;
+            align-items: center;
+            padding: 0 6%;
+            position: relative;
+        }
+
+        .hero-content { 
+            max-width: 650px; 
+            z-index: 2; 
+        }
+        
+        .hero-content .pre-title { 
+            color: var(--accent-purple);
+            font-weight: 600; 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+            font-size: 0.85rem; 
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .hero-content h1 { 
+            font-size: 3.5rem; 
+            color: var(--accent-yellow);
+            line-height: 1; 
+            margin-bottom: 20px; 
+            font-weight: 700; 
+            text-transform: uppercase;
+        }
+
+        .hero-content p { 
+            color: #efefef; 
+            font-size: 1rem; 
+            margin-bottom: 30px; 
+            line-height: 1.4;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
+        }
+
+        .btn-group { display: flex; gap: 15px; }
+        
+        .btn {
+            padding: 12px 28px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-play { 
+            background-color: var(--accent-purple); 
+            color: white; 
+        }
+
+        .btn-play:hover { 
+            background-color: #b20710;
+            transform: scale(1.05);
+        }
+        
+        .btn-info { 
+            background-color: rgba(255, 255, 255, 0.15); 
+            color: white; 
+            backdrop-filter: blur(10px); 
+        }
+
+        .videoteca-section {
+            padding: 0 6% 60px 6%;
+            margin-top: -30px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .section-title {
+            font-weight: 700;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::before {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 28px;
+            background-color: var(--accent-purple);
+            margin-right: 12px;
+        }
+
+        #video-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .video-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: var(--transition);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .video-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-purple);
+        }
+
+        .video-card video {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .video-card h2 {
+            font-size: 1rem;
+            padding: 15px 15px 5px 15px;
+            color: var(--accent-yellow);
+        }
+
+        .video-card p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            padding: 0 15px 15px 15px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="hero-banner">
+        <div class="hero-content">
+            <span class="pre-title">Estreno Exclusivo</span>
+            <h1>YOUR NAME</h1>
+            <p>Trata sobre la fuerza de los lazos humanos, el amor que trasciende el tiempo y la distancia, y la importancia de preservar la memoria frente a la pérdida. La película enfatiza la conexión emocional, la lucha contra el destino y la búsqueda activa del ser amado.</p>
+            <div class="btn-group">
+                <button class="btn btn-play">▶ Reproducir</button>
+                <button class="btn btn-info">ⓘ Más información</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="videoteca-section">
+        <h2 class="section-title">Continuar viendo</h2>
+        <div id="video-container">
+        </div>
+    </main>
+
+    <script>
+        const CATALOG_URL = 'http://localhost:8080/movie-info/list';
+        const STREAMING_BASE_URL = 'http://localhost:8080/stream/with-id/';
+        const videoContainer = document.getElementById('video-container');
+
+        async function loadVideoCatalog() {
+            try {
+                const response = await fetch(CATALOG_URL);
+                const movies = await response.json();
+                videoContainer.innerHTML = '';
+                
+                if (movies.length === 0) {
+                    videoContainer.innerHTML = '<p style="padding:20px; color:gray;">No hay videos en la lista.</p>';
+                }
+
+                movies.forEach(movie => {
+                    videoContainer.appendChild(createVideoCard(movie));
+                });
+            } catch (error) {
+                videoContainer.innerHTML = `<p style="color:red; padding: 20px;">Error de conexión: ${error.message}</p>`;
+            }
+        }
+
+        function createVideoCard(movie) {
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            
+            const video = document.createElement('video');
+            video.controls = true;
+            video.preload = "metadata";
+            video.muted = true; 
+            
+            const source = document.createElement('source');
+            source.src = `${STREAMING_BASE_URL}${movie.id}`;
+            source.type = "video/mp4";
+            video.appendChild(source);
+
+            const title = document.createElement('h2');
+            title.textContent = movie.name;
+
+            const description = document.createElement('p');
+            description.textContent = movie.description;
+
+            video.addEventListener('loadedmetadata', () => { video.currentTime = 2; });
+            video.addEventListener('seeked', () => { video.pause(); });
+
+            card.appendChild(video); 
+            card.appendChild(title);
+            card.appendChild(description);
+            return card;
+        }
+
+        loadVideoCatalog();
+    </script>
+</body>
+</html>
